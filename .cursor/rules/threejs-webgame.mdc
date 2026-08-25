@@ -1,0 +1,13 @@
+---
+description: Three.js browser game conventions for this template
+globs: ["**/*.{js,ts,html}"]
+alwaysApply: false
+---
+
+# Three.js webgame
+
+- Prefer `GLTFLoader` + timeout + procedural fallback; never block boot on missing GLB.
+- Assets live under `public/assets/` per `webgame-asset-pack` layout; update `MANIFEST.json`.
+- No AI-generated formal `.glb`/`.fbx` (use Kenney/Sketchfab/bank).
+- Monetization: demo host paywall + itch downloadable paid zip (not HTML Run paywall).
+- Keep first paint under control: parallel loads, mobile pixelRatio cap ≤ 2.
