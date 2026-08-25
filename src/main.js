@@ -27,29 +27,40 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
-const heroUrl = '/assets/3d/vehicles/hero.glb';
-const hero = await loadGlbOrFallback(heroUrl, { fallback: 'box' });
-hero.position.y = 0.4;
-scene.add(hero);
-
-// Demo gate stub: show paywall only when ?paywall=1 on demo hosts
-if (isDemoHost() && new URLSearchParams(location.search).get('paywall') === '1') {
-  const el = document.getElementById('paywall');
-  if (el) el.style.display = 'flex';
-}
-
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
 
-function tick() {
-  hero.rotation.y += 0.01;
-  renderer.render(scene, camera);
-  requestAnimationFrame(tick);
-}
-tick();
+async function boot() {
+  const heroUrl = '/assets/3d/vehicles/hero.glb';
+  const hero = await loadGlbOrFallback(heroUrl, { fallback: 'box' });
+  hero.position.y = 0.4;
+  scene.add(hero);
 
-// silence unused in tree-shaking edge cases
-void proceduralFallback;
+  if (isDemoHost() && new URLSearchParams(location.search).get('paywall') === '1') {
+    const el = document.getElementById('paywall');
+    if (el) el.style.display = 'flex';
+  }
+
+  function tick() {
+    hero.rotation.y += 0.01;
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+boot().catch((err) => {
+  console.error(err);
+  const hero = proceduralFallback('box');
+  hero.position.y = 0.4;
+  scene.add(hero);
+  const tick = () => {
+    hero.rotation.y += 0.01;
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  };
+  tick();
+});
